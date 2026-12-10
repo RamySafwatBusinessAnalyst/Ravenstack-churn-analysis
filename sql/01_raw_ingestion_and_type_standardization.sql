@@ -1,30 +1,45 @@
-CREATE DATABASE ravenstack_churn;
+-- =======================================================================
+-- RavenStack Churn Analysis | Stage 1
+-- Raw data ingestion, structural validation and type standardization
+-- Engine: MySQL 8.x
+--
+-- Input : five raw CSV files imported as raw_* tables
+--         (raw_accounts, raw_subscriptions, raw_feature_usage,
+--          raw_support_tickets, raw_churn_events). The raw tables were
+--          loaded with the MySQL Workbench Table Data Import Wizard with
+--          every column as TEXT, so that no value is lost on import.
+-- Output: typed_* tables with correct DATE, DATETIME, DECIMAL and
+--         TINYINT(1) types. Raw tables are kept unchanged.
+-- Next  : 02_relational_integration_and_base_table.sql
+-- =======================================================================
+
+CREATE DATABASE IF NOT EXISTS ravenstack_churn;
 USE ravenstack_churn;
-------------------------------------------
-# Showing tabels & validation counts and Descriptions
+-- ----------------------------------------------------------------------
+-- Showing tables & validation counts and Descriptions
 SHOW TABLES;
 SELECT COUNT(*) AS total_rows FROM raw_accounts;
 SELECT COUNT(*) AS total_rows FROM raw_subscriptions;
 SELECT COUNT(*) AS total_rows FROM raw_feature_usage;
 SELECT COUNT(*) AS total_rows FROM raw_support_tickets;
 SELECT COUNT(*) AS total_rows FROM raw_churn_events;
-----
+-- ----------------------------------------------------------------------
 DESCRIBE raw_accounts;
 DESCRIBE raw_subscriptions;
 DESCRIBE raw_feature_usage;
 DESCRIBE raw_support_tickets;
 DESCRIBE raw_churn_events;
- 
-### Accounts — Type Issues Identified
 
-/* The `raw_accounts` table contains several fields stored with non-optimal data types for analytics in MySQL.  
+-- Accounts — Type Issues Identified
+
+/* The `raw_accounts` table contains several fields stored with non-optimal data types for analytics in MySQL.
 The following issues were identified:
 
-- `account_id` is stored as `text`, while it should be a shorter structured identifier type such as `VARCHAR(...)`. 【1-9862b2】
-- `account_name`, `industry`, `country`, `referral_source`, and `plan_tier` are stored as `text`, which is unnecessarily broad for business descriptors and should be converted to `VARCHAR(...)`. 【1-9862b2】
-- `signup_date` is stored as `text`, while it should be converted to `DATE` for time-based analysis. 【1-9862b2】
-- `is_trial` and `churn_flag` are stored as `text`, but both represent boolean-style flags and should be converted to `TINYINT(1)` in MySQL. 【1-9862b2】
-- `seats` is already stored as `int(11)` and is acceptable as a numeric field. */ 
+- `account_id` is stored as `text`, while it should be a shorter structured identifier type such as `VARCHAR(...)`.
+- `account_name`, `industry`, `country`, `referral_source`, and `plan_tier` are stored as `text`, which is unnecessarily broad for business descriptors and should be converted to `VARCHAR(...)`.
+- `signup_date` is stored as `text`, while it should be converted to `DATE` for time-based analysis.
+- `is_trial` and `churn_flag` are stored as `text`, but both represent boolean-style flags and should be converted to `TINYINT(1)` in MySQL.
+- `seats` is already stored as `int(11)` and is acceptable as a numeric field. */
 
 DROP TABLE IF EXISTS typed_accounts;
 
@@ -84,17 +99,17 @@ SELECT
         ELSE NULL
     END AS churn_flag
 FROM raw_accounts;
-#####################
-### Subscriptions — Type Issues Identified
+-- ----------------------------------------------------------------------
+-- Subscriptions — Type Issues Identified
 
-/* The `raw_subscriptions` table contains several fields stored with non-optimal types for analytical and financial work in MySQL.  
+/* The `raw_subscriptions` table contains several fields stored with non-optimal types for analytical and financial work in MySQL.
 The following issues were identified:
 
-- `subscription_id` and `account_id` are stored as `text`, while they are identifiers and should be converted to `VARCHAR(...)`. 【1-898cd5】
-- `start_date` and `end_date` are stored as `text`, but both should be converted to `DATE` for lifecycle and retention analysis. 【1-898cd5】
-- `plan_tier` and `billing_frequency` are stored as `text`, while they should be stored as `VARCHAR(...)`. 【1-898cd5】
-- `mrr_amount` and `arr_amount` are stored as `int(11)`, but these are monetary values and are better modeled as `DECIMAL(12,2)`. 【1-898cd5】
-- `is_trial`, `upgrade_flag`, `downgrade_flag`, `churn_flag`, and `auto_renew_flag` are stored as `text`, but they represent boolean-style flags and should be converted to `TINYINT(1)`. 【1-898cd5】
+- `subscription_id` and `account_id` are stored as `text`, while they are identifiers and should be converted to `VARCHAR(...)`.
+- `start_date` and `end_date` are stored as `text`, but both should be converted to `DATE` for lifecycle and retention analysis.
+- `plan_tier` and `billing_frequency` are stored as `text`, while they should be stored as `VARCHAR(...)`.
+- `mrr_amount` and `arr_amount` are stored as `int(11)`, but these are monetary values and are better modeled as `DECIMAL(12,2)`.
+- `is_trial`, `upgrade_flag`, `downgrade_flag`, `churn_flag`, and `auto_renew_flag` are stored as `text`, but they represent boolean-style flags and should be converted to `TINYINT(1)`.
 - `seats` is already stored as `int(11)` and is acceptable as a numeric field. */
 
 DROP TABLE IF EXISTS typed_subscriptions;
@@ -192,16 +207,16 @@ SELECT
     END AS auto_renew_flag
 
 FROM raw_subscriptions;
-##########################
-### Feature Usage — Type Issues Identified
+-- ----------------------------------------------------------------------
+-- Feature Usage — Type Issues Identified
 
-/*  The `raw_feature_usage` table contains several fields stored with non-optimal types for behavioral and time-based analysis.  
+/*  The `raw_feature_usage` table contains several fields stored with non-optimal types for behavioral and time-based analysis.
 The following issues were identified:
 
-- `usage_id` and `subscription_id` are stored as `text`, while they should be converted to `VARCHAR(...)` as structured identifiers. 
-- `usage_date` is stored as `text`, but it should be converted to `DATE` for temporal and churn-pattern analysis. 
-- `feature_name` is stored as `text`, while `VARCHAR(...)` is more appropriate. 
-- `is_beta_feature` is stored as `text`, but it represents a boolean-style flag and should be converted to `TINYINT(1)`. 
+- `usage_id` and `subscription_id` are stored as `text`, while they should be converted to `VARCHAR(...)` as structured identifiers.
+- `usage_date` is stored as `text`, but it should be converted to `DATE` for temporal and churn-pattern analysis.
+- `feature_name` is stored as `text`, while `VARCHAR(...)` is more appropriate.
+- `is_beta_feature` is stored as `text`, but it represents a boolean-style flag and should be converted to `TINYINT(1)`.
 - `usage_count`, `usage_duration_secs`, and `error_count` are already stored as integers and are acceptable as numeric fields. */
 DROP TABLE IF EXISTS typed_feature_usage;
 
@@ -251,18 +266,18 @@ SELECT
     END AS is_beta_feature
 
 FROM raw_feature_usage;
-################################
-### Support Tickets — Type Issues Identified
+-- ----------------------------------------------------------------------
+-- Support Tickets — Type Issues Identified
 
-/* The `raw_support_tickets` table contains several fields stored with non-optimal types for service quality and operational analysis.  
+/* The `raw_support_tickets` table contains several fields stored with non-optimal types for service quality and operational analysis.
 The following issues were identified:
 
-- `ticket_id` and `account_id` are stored as `text`, while they should be converted to `VARCHAR(...)` as identifiers. 【2-788a9e】
-- `submitted_at` and `closed_at` are stored as `text`, but they should be converted to `DATETIME` for support timeline analysis. 【2-788a9e】
-- `priority` is stored as `text`, while `VARCHAR(...)` is more appropriate. 
-- `satisfaction_score` is stored as `text`, but it represents a numeric score and should be converted to `TINYINT`. 【2-788a9e】
-- `escalation_flag` is stored as `text`, but it represents a boolean-style flag and should be converted to `TINYINT(1)`. 【2-788a9e】
-- `resolution_time_hours` is already stored as `double`, but for consistency in reporting-oriented analytics it is preferable to convert it to `DECIMAL(10,2)`. 【2-788a9e】
+- `ticket_id` and `account_id` are stored as `text`, while they should be converted to `VARCHAR(...)` as identifiers.
+- `submitted_at` and `closed_at` are stored as `text`, but they should be converted to `DATETIME` for support timeline analysis.
+- `priority` is stored as `text`, while `VARCHAR(...)` is more appropriate.
+- `satisfaction_score` is stored as `text`, but it represents a numeric score and should be converted to `TINYINT`.
+- `escalation_flag` is stored as `text`, but it represents a boolean-style flag and should be converted to `TINYINT(1)`.
+- `resolution_time_hours` is already stored as `double`, but for consistency in reporting-oriented analytics it is preferable to convert it to `DECIMAL(10,2)`.
 - `first_response_time_minutes` is already stored as `int(11)` and can remain numeric. */
 
 DROP TABLE IF EXISTS typed_support_tickets;
@@ -328,17 +343,17 @@ SELECT
     END AS escalation_flag
 
 FROM raw_support_tickets;
-############################
-### Churn Events — Type Issues Identified
+-- ----------------------------------------------------------------------
+-- Churn Events — Type Issues Identified
 
-/* The `raw_churn_events` table contains several fields stored with non-optimal types for churn and retention analysis.  
+/* The `raw_churn_events` table contains several fields stored with non-optimal types for churn and retention analysis.
 The following issues were identified:
 
 - `churn_event_id` and `account_id` are stored as `text`, while they should be converted to `VARCHAR(...)` as identifiers.
-- `churn_date` is stored as `text`, but it should be converted to `DATE` for churn-timing analysis. 
-- `reason_code` is stored as `text`, while `VARCHAR(...)` is a better fit for structured churn categories. 
-- `preceding_upgrade_flag`, `preceding_downgrade_flag`, and `is_reactivation` are stored as `text`, but all represent boolean-style flags and should be converted to `TINYINT(1)`. 
-- `refund_amount_usd` is stored as `double`, but for financial reporting it is preferable to convert it to `DECIMAL(12,2)`. 
+- `churn_date` is stored as `text`, but it should be converted to `DATE` for churn-timing analysis.
+- `reason_code` is stored as `text`, while `VARCHAR(...)` is a better fit for structured churn categories.
+- `preceding_upgrade_flag`, `preceding_downgrade_flag`, and `is_reactivation` are stored as `text`, but all represent boolean-style flags and should be converted to `TINYINT(1)`.
+- `refund_amount_usd` is stored as `double`, but for financial reporting it is preferable to convert it to `DECIMAL(12,2)`.
 - `feedback_text` can remain `TEXT` because it is an optional free-text field. */
 
 DROP TABLE IF EXISTS typed_churn_events;
@@ -403,7 +418,7 @@ SELECT
     NULLIF(TRIM(feedback_text), '') AS feedback_text
 
 FROM raw_churn_events;
-##############################
+-- ----------------------------------------------------------------------
 DESCRIBE typed_accounts;
 DESCRIBE typed_subscriptions;
 DESCRIBE typed_feature_usage;

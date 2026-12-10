@@ -1,14 +1,27 @@
+-- =======================================================================
+-- RavenStack Churn Analysis | Stage 2
+-- Relational integration and analytical base table construction
+-- Engine: MySQL 8.x
+--
+-- Input : typed_* tables from 01_raw_ingestion_and_type_standardization.sql
+-- Output: referential-integrity checks, summary views and the
+--         customer-level analytical base table
+-- Next  : export typed_* tables to CSV for notebooks/01_data_quality_assessment_and_cleaning.ipynb
+-- =======================================================================
+
+USE ravenstack_churn;
+
 /*
-At the relational integration stage, SQL was used to operationalize the logical connections 
-between the RavenStack tables and transform them into a business-ready analytical structure. 
-The process began with referential validation to confirm that the child entities were correctly 
-linked to their parent tables through `account_id` and `subscription_id`. 
-After relationship integrity was verified, SQL joins were used to build 
-a base account–subscription view, followed by controlled aggregation of feature usage, 
+At the relational integration stage, SQL was used to operationalize the logical connections
+between the RavenStack tables and transform them into a business-ready analytical structure.
+The process began with referential validation to confirm that the child entities were correctly
+linked to their parent tables through `account_id` and `subscription_id`.
+After relationship integrity was verified, SQL joins were used to build
+a base account–subscription view, followed by controlled aggregation of feature usage,
 support activity, and churn events into account-oriented and subscription-oriented summary layers.
- These outputs were then combined into a unified analytical table designed to preserve grain 
- consistency while enabling downstream Python-based feature engineering, exploratory analysis, 
- and churn intelligence work. 
+ These outputs were then combined into a unified analytical table designed to preserve grain
+ consistency while enabling downstream Python-based feature engineering, exploratory analysis,
+ and churn intelligence work.
  */
 
 /*
@@ -23,7 +36,7 @@ WHERE account_id IS NULL OR account_id = '';
 SELECT COUNT(*) AS null_subscription_ids
 FROM typed_subscriptions
 WHERE subscription_id IS NULL OR subscription_id = '';
-##########################################
+-- ----------------------------------------------------------------------
 /*
 Step 2.1B
 Check for duplicate parent keys
@@ -38,7 +51,7 @@ SELECT subscription_id, COUNT(*) AS duplicate_count
 FROM typed_subscriptions
 GROUP BY subscription_id
 HAVING COUNT(*) > 1;
-############################################
+-- ----------------------------------------------------------------------
 /*
 Find subscriptions that do not match any account
 */
@@ -49,7 +62,7 @@ LEFT JOIN typed_accounts a
     ON s.account_id = a.account_id
 WHERE a.account_id IS NULL
 GROUP BY s.account_id;
-##
+-- ----------------------------------------------------------------------
 
 /*
 Find usage rows that do not match any subscription
@@ -61,7 +74,7 @@ LEFT JOIN typed_subscriptions s
     ON fu.subscription_id = s.subscription_id
 WHERE s.subscription_id IS NULL
 GROUP BY fu.subscription_id;
-##
+-- ----------------------------------------------------------------------
 
 /*
 Find support tickets that do not match any account
@@ -73,11 +86,11 @@ LEFT JOIN typed_accounts a
     ON st.account_id = a.account_id
 WHERE a.account_id IS NULL
 GROUP BY st.account_id;
-##
+-- ----------------------------------------------------------------------
 /*
 Find churn events that do not match any account
 */
-###################################
+-- ----------------------------------------------------------------------
 
 SELECT ce.account_id, COUNT(*) AS orphan_rows
 FROM typed_churn_events ce
@@ -85,7 +98,7 @@ LEFT JOIN typed_accounts a
     ON ce.account_id = a.account_id
 WHERE a.account_id IS NULL
 GROUP BY ce.account_id;
-#####
+-- ----------------------------------------------------------------------
 DROP VIEW IF EXISTS vw_account_subscription_base;
 
 CREATE VIEW vw_account_subscription_base AS
@@ -117,11 +130,11 @@ SELECT
 FROM typed_accounts a
 LEFT JOIN typed_subscriptions s
     ON a.account_id = s.account_id;
---
+-- ----------------------------------------------------------------------
 SELECT *
 FROM vw_account_subscription_base
 LIMIT 10;
-#######
+-- ----------------------------------------------------------------------
 -- Feature Usage Summary (by subscription)
 DROP VIEW IF EXISTS vw_usage_summary;
 
@@ -142,7 +155,7 @@ GROUP BY subscription_id;
 SELECT *
 FROM vw_usage_summary
 LIMIT 10;
-##########
+-- ----------------------------------------------------------------------
 -- Support Tickets Summary (by account)
 DROP VIEW IF EXISTS vw_support_summary;
 
@@ -160,7 +173,7 @@ GROUP BY account_id;
 SELECT *
 FROM vw_support_summary
 LIMIT 10;
-#####
+-- ----------------------------------------------------------------------
 -- Churn Events Summary (by account)
 DROP VIEW IF EXISTS vw_churn_summary;
 
@@ -179,7 +192,7 @@ GROUP BY account_id;
 SELECT *
 FROM vw_churn_summary
 LIMIT 10;
-########################
+-- ----------------------------------------------------------------------
 -- Build One Customer-Level Integrated Table
 DROP TABLE IF EXISTS analytical_customer_base;
 
