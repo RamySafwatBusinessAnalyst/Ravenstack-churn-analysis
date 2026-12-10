@@ -1,0 +1,26 @@
+# Data: the RavenStack dataset is third-party and is not redistributed here.
+# See data/README.md for how to obtain it and where each file goes.
+data/raw/*
+data/interim/*
+data/processed/*
+!data/**/.gitkeep
+
+# Python / Jupyter
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+.env
+
+# Power BI (PBIP) local cache and settings
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix.bak
+
+# OS / editors
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

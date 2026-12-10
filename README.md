@@ -1,8 +1,18 @@
 # RavenStack Churn Analysis
 
-End-to-end SaaS churn and retention intelligence project covering SQL-based data preparation, data quality assessment, exploratory data analysis, feature engineering, modeling assessment, and Power BI dashboard reporting.
+End-to-end SaaS churn and retention analytics project: SQL data preparation (MySQL), data quality assessment, exploratory analysis, feature engineering, leakage-aware churn modeling with rigorous validation, survival and revenue retention analysis, and Power BI dashboards.
 
-This README is based on the final RavenStack project report. 
+## Results at a Glance
+
+| Metric | Value |
+|---|---|
+| Active ARR on 31 Dec 2024 | **$121.9M** |
+| MRR lost to churned subscriptions in 2024 | **$1.13M** |
+| Average monthly gross MRR churn (2024) | **1.65%**, rising to 6.8% in Dec 2024 |
+| Subscriptions still active after one year | **84.7%** |
+| Segments with a significant churn difference | **0 of 9** |
+| Best leakage-free churn model (grouped CV ROC-AUC) | **0.55** vs 0.50 baseline, not deployable |
+| Accounts in the High risk band today | **42 accounts, $9.9M ARR** |
 
 ## Project Overview
 
@@ -36,7 +46,7 @@ The project was designed to achieve the following objectives:
 - Validate data quality across completeness, uniqueness, referential integrity, temporal consistency, and business-rule logic.
 - Explore churn behavior across customer, subscription, product usage, support, and revenue dimensions.
 - Engineer account-level and subscription-level features for churn-oriented analysis.
-- Test whether the available dataset can support reliable churn prediction.
+- Test, with leakage-free validation, whether the available dataset can support reliable churn prediction.
 - Build Power BI dashboards to communicate churn insights to business stakeholders.
 - Provide practical business recommendations for retention monitoring and future modeling improvement.
 
@@ -178,29 +188,57 @@ The modeling workflow included:
 - Account-level modeling
 - Subscription-level modeling
 
-Although the modeling pipeline was technically successful, predictive performance remained weak. The current dataset supports strong descriptive and diagnostic churn analysis, but it does not provide enough predictive signal for reliable production-grade churn classification.
+All account-level and subscription-level models scored between 0.48 and 0.53 ROC-AUC, which is chance level.
+
+### 6. Retention Analytics and Model Validation
+
+The final notebook re-examines the target and the validation design, and adds the time dimension:
+
+- Churn label consistency checks across accounts, churn events and subscription lifecycles
+- Segment churn rates with sample sizes, 95% Wilson confidence intervals and chi-square tests
+- Point-in-time monthly MRR (new vs churned), gross MRR churn rate and subscription churn rate
+- Kaplan-Meier subscription survival curves with log-rank tests, and start-quarter cohort retention
+- A point-in-time snapshot model: features from the 90 days before each month-end, label = subscription ends in the next 90 days
+- Grouped cross-validation (by account), a dummy baseline, a time-based hold-out and a label-permutation test
+- A transparent account health score with a back-test, and a ranked at-risk account list
 
 ## Key Findings
 
-### Churn Is Multi-Dimensional
+| # | Finding | Evidence |
+|---|---|---|
+| 1 | **The recurring-revenue base grew strongly** to **$10.16M active MRR ($121.9M ARR)** on 31 Dec 2024, because new MRR exceeded churned MRR every month. | Notebook 03, section 13.3 |
+| 2 | **Revenue churn is rising.** Gross MRR churn averaged **1.65% a month in 2024**, near 1% in the first half and climbing to 2.6% in November and **6.8% in December** ($575K MRR lost in one month). | 13.3 |
+| 3 | **92% of subscriptions survive 90 days and 85% survive a year.** Most losses happen early: the median churned subscription ended 42 days after it started. | 13.4 |
+| 4 | **Plan tier and billing frequency do not change survival** (log-rank p = 0.77 and 0.42). Annual billing does not protect against churn here. | 13.4 |
+| 5 | **No segment shows a statistically significant churn difference** (0 of 9 tests at the 5% level). Germany's 32% churn rate rests on only 25 accounts (95% CI 17% to 52%). DevTools (31%, p = 0.07) is the only lead worth testing further. | 13.2 |
+| 6 | **The account-level churn label is inconsistent with the churn event table.** The flag means "churned at any point", yet 35 flagged accounts have no churn event and 277 unflagged accounts do. This weak link is a likely reason the account-level models scored at chance. | 13.1 |
+| 7 | **Behaviour barely anticipates churn.** With a leakage-free design, the best model (Random Forest) reaches **0.55 ROC-AUC** in grouped cross-validation and 0.57 on a later test period. The signal is real (permutation p = 0.02) but gives only about 1.5x lift, too weak to deploy. | 13.5 |
+| 8 | **Validation design matters more than the algorithm.** A naive K-fold lets the same subscription appear in training and validation folds and inflates the Random Forest to 0.80 ROC-AUC. | 13.5 |
+| 9 | **42 accounts ($9.9M ARR) are flagged High risk** by a transparent health score. The back-test shows the score does not predict churn on this data, so it is offered as an engagement checklist, not a forecast. | 13.6 |
 
-Churn in RavenStack is not explained by a single dominant variable. It is shaped by a combination of subscription structure, product usage, support experience, product friction, and churn-history context.
+### Recommendations
 
-### Product Usage and Friction Are Important Signals
+1. **Report churn on a point-in-time basis:** active MRR/ARR at a date, churned MRR for a period, and the monthly gross MRR churn rate trend.
+2. **Investigate the second-half 2024 rise in churn**, starting with the December spike and short-lived subscriptions (most churn happens in the first 90 days, so onboarding is the first place to look).
+3. **Do not deploy a churn classifier on the current data.** Collect stronger leading indicators (logins, seat utilisation, NPS, failed payments, renewal dates) and re-run the same validation design.
+4. **Present segment differences with sample sizes and confidence intervals** so that noise is not mistaken for a driver.
 
-Usage depth, feature adoption, usage duration, and error-related signals are important analytical dimensions. Product friction appears to be concentrated in selected features rather than spread evenly across the platform.
+## Note on Dashboard KPIs
 
-### Support Experience Adds Operational Context
+The current Power BI screenshots are kept as they are for now; they will be corrected in the dashboard phase. Two KPI labels are known to be misleading:
 
-Support ticket activity, escalation behavior, response time, and satisfaction scores provide valuable business context. Support does not appear to be the only churn driver, but it becomes more meaningful when interpreted alongside product usage and friction signals.
+- **"Total Revenue $11.34M"** adds the MRR of all 5,000 subscriptions ever created. The correct figure is active MRR or ARR at a date.
+- **"Revenue at Risk" / "MRR at Risk"** is the MRR of subscriptions that have *already* churned. It should be called **Churned MRR**.
 
-### Trial Subscriptions Require Separate Analysis
+## Retention Analytics Highlights
 
-Zero-revenue subscriptions were fully explained by trial status. Trial and paid subscriptions should therefore be analyzed separately when evaluating retention performance, MRR, ARR, and revenue exposure.
+![Monthly MRR movement and churn rate](images/monthly_mrr_movement_and_churn_rate.png)
 
-### Predictive Modeling Is Not Production-Ready
+![Subscription survival curves](images/subscription_survival_curves.png)
 
-Both account-level and subscription-level models showed weak predictive performance. The project is therefore more valuable as a retention intelligence and churn diagnosis framework than as an automated churn prediction engine.
+![Segment churn with confidence intervals](images/segment_churn_confidence_intervals.png)
+
+![Model validation and permutation test](images/model_validation_permutation_test.png)
 
 ## Power BI Dashboards
 
@@ -210,46 +248,62 @@ The project includes a Power BI reporting layer designed to translate the analyt
 
 This dashboard provides a high-level view of customer base size, churn exposure, recurring revenue, revenue at risk, and executive-level retention indicators.
 
-![Executive Churn Overview](Dashboards/Executive_churn_overview.png)
+![Executive Churn Overview](dashboards/Executive_churn_overview.png)
 
 ### 2. Churn Drivers & Risk Signals
 
 This dashboard focuses on churn-related segmentation, risk indicators, plan-level patterns, billing structure, and churn reasons.
 
-![Churn Drivers](Dashboards/Churn_drivers.png)
+![Churn Drivers](dashboards/Churn_drivers.png)
 
 ### 3. Product Usage & Support Experience
 
 This dashboard highlights product engagement, feature usage, product friction, support burden, escalation behavior, and customer satisfaction patterns.
 
-![Product Usage & Support Experience](Dashboards/Product_Usage.png)
+![Product Usage & Support Experience](dashboards/Product_Usage.png)
 
 ## Repository Structure
 
 ```text
-RavenStack-Churn-Analysis/
-│
-├── Data/
-│   └── Cleaned datasets and analytical tables
-│
-├── Notebooks/
-│   ├── Data Quality Assessment and Cleaning.ipynb
-│   └── EDA_Feature-engineering.ipynb
-│
-├── SQL/
-│   └── SQL_Report.sql
-│
-├── Project_Report/
-│   └── Report.pdf
-│
-├── Power_bi/
-│   └── RavenStack.pbix.zip
-│
-├── Dashboards/
-│   ├── Executive_churn_overview.png
-│   ├── Churn_drivers.png
-│   └── Product_Usage.png
-│
-├── README.md
-└── LICENSE
+Ravenstack-churn-analysis/
+├── sql/
+│   ├── 01_raw_ingestion_and_type_standardization.sql
+│   └── 02_relational_integration_and_base_table.sql
+├── notebooks/
+│   ├── 01_data_quality_assessment_and_cleaning.ipynb
+│   ├── 02_eda_feature_engineering_and_modeling.ipynb
+│   └── 03_retention_analytics_and_model_validation.ipynb
+├── data/                  # not committed: see data/README.md
+│   ├── raw/
+│   ├── interim/
+│   └── processed/
+├── images/                # charts exported by notebook 03
+├── dashboards/            # Power BI page screenshots
+├── docs/
+│   └── sql_methodology.md
+├── reports/
+│   └── RavenStack_Project_Report.pdf
+├── requirements.txt
+├── LICENSE
+└── README.md
+```
 
+## How to Reproduce
+
+1. **Get the data.** Download the [RavenStack dataset from Kaggle](https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset) and place the five CSV files in `data/raw/` (see [`data/README.md`](data/README.md)).
+2. **Run the SQL layer (MySQL 8).** Import the raw CSVs as `raw_*` tables, then run `sql/01_raw_ingestion_and_type_standardization.sql` and `sql/02_relational_integration_and_base_table.sql`. Export the `typed_*` tables to `data/interim/`.
+3. **Set up Python.**
+   ```bash
+   python -m venv .venv
+   source .venv/bin/activate        # Windows: .venv\Scripts\activate
+   pip install -r requirements.txt
+   ```
+4. **Run the notebooks in order** from the `notebooks/` folder: `01` → `02` → `03`. Each notebook runs top to bottom and writes its outputs to `data/processed/` and `images/`.
+
+## Data Source
+
+[SaaS Subscription & Churn Analytics Dataset (RavenStack)](https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset) on Kaggle, created by **River @ Rivalytics**. The data is fully synthetic (generated with Python) and contains no personal information. It is published under the **MIT license**, and the author asks that any use credit **River @ Rivalytics**. The CSV files are not copied into this repository; download them from Kaggle (see [`data/README.md`](data/README.md)).
+
+## License
+
+The code, notebooks and written analysis in this repository are released under the [MIT License](LICENSE). The dataset is MIT-licensed by its author, River @ Rivalytics.
