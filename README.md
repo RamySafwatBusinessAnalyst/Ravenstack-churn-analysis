@@ -211,7 +211,7 @@ The final notebook re-examines the target and the validation design, and adds th
 | 3 | **92% of subscriptions survive 90 days and 85% survive a year.** Most losses happen early: the median churned subscription ended 42 days after it started. | 13.4 |
 | 4 | **Plan tier and billing frequency do not change survival** (log-rank p = 0.77 and 0.42). Annual billing does not protect against churn here. | 13.4 |
 | 5 | **No segment shows a statistically significant churn difference** (0 of 9 tests at the 5% level). Germany's 32% churn rate rests on only 25 accounts (95% CI 17% to 52%). DevTools (31%, p = 0.07) is the only lead worth testing further. | 13.2 |
-| 6 | **The account-level churn label is not tied to the customer lifecycle:** all 110 "churned" accounts still hold active subscriptions, and 277 "retained" accounts have churn events. This explains why account-level models scored at chance. | 13.1 |
+| 6 | **The account-level churn label is inconsistent with the churn event table.** The flag means "churned at any point", yet 35 flagged accounts have no churn event and 277 unflagged accounts do. This weak link is a likely reason the account-level models scored at chance. | 13.1 |
 | 7 | **Behaviour barely anticipates churn.** With a leakage-free design, the best model (Random Forest) reaches **0.55 ROC-AUC** in grouped cross-validation and 0.57 on a later test period. The signal is real (permutation p = 0.02) but gives only about 1.5x lift, too weak to deploy. | 13.5 |
 | 8 | **Validation design matters more than the algorithm.** A naive K-fold lets the same subscription appear in training and validation folds and inflates the Random Forest to 0.80 ROC-AUC. | 13.5 |
 | 9 | **42 accounts ($9.9M ARR) are flagged High risk** by a transparent health score. The back-test shows the score does not predict churn on this data, so it is offered as an engagement checklist, not a forecast. | 13.6 |
@@ -290,7 +290,7 @@ Ravenstack-churn-analysis/
 
 ## How to Reproduce
 
-1. **Get the data.** Download the RavenStack dataset and place the five CSV files in `data/raw/` (see [`data/README.md`](data/README.md)).
+1. **Get the data.** Download the [RavenStack dataset from Kaggle](https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset) and place the five CSV files in `data/raw/` (see [`data/README.md`](data/README.md)).
 2. **Run the SQL layer (MySQL 8).** Import the raw CSVs as `raw_*` tables, then run `sql/01_raw_ingestion_and_type_standardization.sql` and `sql/02_relational_integration_and_base_table.sql`. Export the `typed_*` tables to `data/interim/`.
 3. **Set up Python.**
    ```bash
@@ -302,8 +302,8 @@ Ravenstack-churn-analysis/
 
 ## Data Source
 
-RavenStack synthetic SaaS dataset (multi-table) by **River @ Rivalytics**. The data is fully synthetic and contains no personal information. It is used for educational and portfolio purposes and is not redistributed in this repository.
+[SaaS Subscription & Churn Analytics Dataset (RavenStack)](https://www.kaggle.com/datasets/rivalytics/saas-subscription-and-churn-analytics-dataset) on Kaggle, created by **River @ Rivalytics**. The data is fully synthetic (generated with Python) and contains no personal information. It is published under the **MIT license**, and the author asks that any use credit **River @ Rivalytics**. The CSV files are not copied into this repository; download them from Kaggle (see [`data/README.md`](data/README.md)).
 
 ## License
 
-The code, notebooks and written analysis in this repository are released under the [MIT License](LICENSE). The dataset remains subject to its original author's terms.
+The code, notebooks and written analysis in this repository are released under the [MIT License](LICENSE). The dataset is MIT-licensed by its author, River @ Rivalytics.
