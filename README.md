@@ -3,6 +3,7 @@
 </p>
 
 <p align="center">
+  <a href="https://www.linkedin.com/in/Ramy-Safwat-MBA-BusinessAnalyst"><img src="https://img.shields.io/badge/LinkedIn-Ramy%20Safwat-0A66C2?logo=linkedin&logoColor=white" alt="LinkedIn"></a>
   <img src="https://img.shields.io/badge/SQL-MySQL%208-4479A1?logo=mysql&logoColor=white" alt="MySQL">
   <img src="https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white" alt="Python">
   <img src="https://img.shields.io/badge/scikit--learn-modeling-F7931E?logo=scikitlearn&logoColor=white" alt="scikit-learn">
@@ -340,10 +341,11 @@ Ravenstack-churn-analysis/
 
 ## About the Author
 
-**Ramy Safwat**, Business and Data Analyst. I build end-to-end analytics projects that go from raw data to decisions, with an emphasis on correct metrics and honest validation.
+**Ramy Safwat**, Data Scientist and Business Analyst (MBA). I build end-to-end analytics projects that go from raw data to decisions, with an emphasis on correct metrics and honest validation.
 
+- LinkedIn: [Ramy Safwat](https://www.linkedin.com/in/Ramy-Safwat-MBA-BusinessAnalyst)
+- Portfolio: [datascienceportfol.io/PortfolioGallery](https://datascienceportfol.io/PortfolioGallery)
 - GitHub: [RamySafwatBusinessAnalyst](https://github.com/RamySafwatBusinessAnalyst)
-<!-- LinkedIn and portfolio links to be added by the author -->
 
 ## License
 
