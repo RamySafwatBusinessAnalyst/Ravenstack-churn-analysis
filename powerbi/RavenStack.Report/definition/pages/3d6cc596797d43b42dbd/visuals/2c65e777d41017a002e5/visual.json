@@ -28,7 +28,8 @@
               },
               "queryRef": "final_support_tickets_clean.priority",
               "nativeQueryRef": "priority",
-              "active": true
+              "active": true,
+              "displayName": "Priority"
             }
           ]
         },
@@ -251,7 +252,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Escalation Rate by priority'"
+                  "Value": "'Escalation Rate by Priority'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

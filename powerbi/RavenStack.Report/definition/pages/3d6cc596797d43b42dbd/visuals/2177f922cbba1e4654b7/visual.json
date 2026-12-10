@@ -28,7 +28,8 @@
               },
               "queryRef": "final_accounts_clean.plan_tier",
               "nativeQueryRef": "plan_tier",
-              "active": true
+              "active": true,
+              "displayName": "Plan Tier"
             }
           ]
         },
@@ -244,6 +245,28 @@
         }
       ]
     },
-    "drillFilterOtherVisuals": true
+    "drillFilterOtherVisuals": true,
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Error Rate per Usage by Plan Tier'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
   }
 }

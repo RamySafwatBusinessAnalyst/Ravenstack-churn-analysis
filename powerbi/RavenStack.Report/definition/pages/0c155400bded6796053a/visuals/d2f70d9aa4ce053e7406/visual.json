@@ -28,7 +28,8 @@
               },
               "queryRef": "final_subscriptions_clean.plan_tier",
               "nativeQueryRef": "plan_tier",
-              "active": true
+              "active": true,
+              "displayName": "Plan Tier"
             }
           ]
         },
@@ -42,11 +43,11 @@
                       "Entity": "Dax_measures"
                     }
                   },
-                  "Property": "Total MRR"
+                  "Property": "Active MRR"
                 }
               },
-              "queryRef": "Dax_measures.Total MRR",
-              "nativeQueryRef": "Total MRR"
+              "queryRef": "Dax_measures.Active MRR",
+              "nativeQueryRef": "Active MRR"
             }
           ]
         }
@@ -61,7 +62,7 @@
                     "Entity": "Dax_measures"
                   }
                 },
-                "Property": "Total MRR"
+                "Property": "Active MRR"
               }
             },
             "direction": "Descending"
@@ -358,7 +359,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Revenue by Plan Tier'"
+                  "Value": "'Active MRR by Plan Tier (31 Dec 2024)'"
                 }
               }
             },
@@ -370,6 +371,13 @@
               }
             },
             "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "show": {
               "expr": {
                 "Literal": {
                   "Value": "true"

@@ -28,7 +28,8 @@
               },
               "queryRef": "final_subscriptions_clean.plan_tier",
               "nativeQueryRef": "plan_tier",
-              "active": true
+              "active": true,
+              "displayName": "Plan Tier"
             }
           ]
         },
@@ -270,7 +271,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Subscribtion Churn Rate  by Plan Tier'"
+                  "Value": "'Subscription Churn Rate by Plan Tier'"
                 }
               }
             },
@@ -282,6 +283,13 @@
               }
             },
             "bold": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "show": {
               "expr": {
                 "Literal": {
                   "Value": "true"

@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "final_accounts_clean.industry",
-              "nativeQueryRef": "industry"
+              "nativeQueryRef": "industry",
+              "displayName": "Industry"
             }
           ]
         }

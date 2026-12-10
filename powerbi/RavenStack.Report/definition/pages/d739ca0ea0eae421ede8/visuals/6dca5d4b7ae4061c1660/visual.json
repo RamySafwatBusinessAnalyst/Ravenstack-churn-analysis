@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "6dca5d4b7ae4061c1660",
   "position": {
-    "x": 896.00000000000011,
+    "x": 896.0000000000001,
     "y": 544,
     "z": 13000,
     "height": 160,
@@ -28,7 +28,8 @@
               },
               "queryRef": "final_subscriptions_clean.plan_tier",
               "nativeQueryRef": "plan_tier",
-              "active": true
+              "active": true,
+              "displayName": "Plan Tier"
             }
           ]
         },
@@ -42,11 +43,12 @@
                       "Entity": "Dax_measures"
                     }
                   },
-                  "Property": "MRR at Risk"
+                  "Property": "Churned MRR"
                 }
               },
-              "queryRef": "Dax_measures.MRR at Risk",
-              "nativeQueryRef": "MRR at Risk"
+              "queryRef": "Dax_measures.Churned MRR",
+              "nativeQueryRef": "Churned MRR",
+              "displayName": "Churned MRR"
             }
           ]
         }
@@ -61,7 +63,7 @@
                     "Entity": "Dax_measures"
                   }
                 },
-                "Property": "MRR at Risk"
+                "Property": "Churned MRR"
               }
             },
             "direction": "Descending"
@@ -255,6 +257,26 @@
                       "Percent": 0.6
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Churned MRR by Plan Tier'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

@@ -28,7 +28,8 @@
               },
               "queryRef": "final_support_tickets_clean.priority",
               "nativeQueryRef": "priority",
-              "active": true
+              "active": true,
+              "displayName": "Priority"
             }
           ]
         },

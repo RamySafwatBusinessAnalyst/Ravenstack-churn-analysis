@@ -43,12 +43,12 @@
                       "Entity": "Dax_measures"
                     }
                   },
-                  "Property": "Total MRR"
+                  "Property": "Active MRR"
                 }
               },
-              "queryRef": "Dax_measures.Total MRR",
-              "nativeQueryRef": "Total Revenue",
-              "displayName": "Total Revenue"
+              "queryRef": "Dax_measures.Active MRR",
+              "nativeQueryRef": "Active MRR",
+              "displayName": "Active MRR"
             }
           ]
         }
@@ -63,7 +63,7 @@
                     "Entity": "Dax_measures"
                   }
                 },
-                "Property": "Total MRR"
+                "Property": "Active MRR"
               }
             },
             "direction": "Descending"
@@ -88,7 +88,7 @@
                               "Entity": "Dax_measures"
                             }
                           },
-                          "Property": "Total MRR"
+                          "Property": "Active MRR"
                         }
                       },
                       "FillRule": {
@@ -477,7 +477,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Revenue By Industry'"
+                  "Value": "'Active MRR by Industry (31 Dec 2024)'"
                 }
               }
             },
@@ -503,6 +503,13 @@
               "expr": {
                 "Literal": {
                   "Value": "17D"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

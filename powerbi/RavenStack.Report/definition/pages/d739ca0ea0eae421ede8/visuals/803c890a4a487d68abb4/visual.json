@@ -28,7 +28,8 @@
               },
               "queryRef": "final_accounts_clean.country",
               "nativeQueryRef": "country",
-              "active": true
+              "active": true,
+              "displayName": "Country"
             }
           ]
         }

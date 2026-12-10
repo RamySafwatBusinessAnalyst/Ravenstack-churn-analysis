@@ -28,7 +28,8 @@
               },
               "queryRef": "final_churn_events_clean.reason_code",
               "nativeQueryRef": "reason_code",
-              "active": true
+              "active": true,
+              "displayName": "Churn Reason"
             }
           ]
         },
@@ -321,6 +322,26 @@
                       "Percent": 0.6
                     }
                   }
+                }
+              }
+            }
+          }
+        }
+      ],
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Churn Events by Reason'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

@@ -1,237 +1,384 @@
 table Dax_measures
 	lineageTag: 3297b0c6-b927-48b1-a357-ecc4045b50a7
 
-	measure 'Total Accounts' = DISTINCTCOUNT(final_accounts_clean[account_id])
-		formatString: 0
+	/// Number of distinct customer accounts.
+	measure 'Total Accounts' = ```
+			DISTINCTCOUNT(final_accounts_clean[account_id])
+			```
+		formatString: #,0
+		displayFolder: 1. Accounts & Churn
 		lineageTag: 08baaa18-52e0-4d25-906f-be512deab5b1
 
-	measure 'Total Subscriptions' = DISTINCTCOUNT(final_subscriptions_clean[subscription_id])
-		formatString: 0
-		lineageTag: ab539527-88fe-4ffd-9e24-1fb6868c7d78
-
+	/// Accounts with churn_flag = 1. Per the dataset's data card this means 'churned at any point' (historical), not 'not a customer today'.
 	measure 'Churned Accounts' = ```
-			
 			CALCULATE(
 			    DISTINCTCOUNT(final_accounts_clean[account_id]),
 			    final_accounts_clean[churn_flag] = 1
 			)
-			
 			```
-		formatString: 0
+		formatString: #,0
+		displayFolder: 1. Accounts & Churn
 		lineageTag: 70ca5cd0-a79d-42ad-b3c7-4bb47aaa8fb0
 
-	measure 'Churned Subscriptions' =
-			
+	/// Share of accounts that churned at any point: Churned Accounts / Total Accounts.
+	measure 'Account Churn Rate %' = ```
+			DIVIDE([Churned Accounts], [Total Accounts], 0)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 1. Accounts & Churn
+		lineageTag: b4f583c7-40b7-44de-b300-bcd3fe619f6d
+
+	/// Number of churn events (an account can have several, including reactivation cycles).
+	measure 'Churn Event Count' = ```
+			COUNT(final_churn_events_clean[churn_event_id])
+			```
+		formatString: #,0
+		displayFolder: 1. Accounts & Churn
+		lineageTag: db7c4cab-7f71-4f02-ab4d-2cd403f4d9d0
+
+	/// Refunds and credits issued at churn (USD).
+	measure 'Total Refund Amount' = ```
+			SUM(final_churn_events_clean[refund_amount_usd])
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 1. Accounts & Churn
+		lineageTag: 02593bc4-7d39-4719-9b92-f05398356775
+
+	/// Point-in-time MRR: subscriptions that had started and had not ended on the last date in the current filter context (31 Dec 2024 when no date is selected).
+	measure 'Active MRR' = ```
+			VAR _asOf = MAX ( 'Date'[Date] )
+			RETURN
+			    CALCULATE (
+			        SUM ( final_subscriptions_clean[mrr_amount] ),
+			        FILTER (
+			        final_subscriptions_clean,
+			        final_subscriptions_clean[start_date] <= _asOf
+			            && ( ISBLANK ( final_subscriptions_clean[end_date] ) || final_subscriptions_clean[end_date] > _asOf )
+			    )
+			    )
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2. Revenue
+		lineageTag: 76bee5f2-3b82-4775-8466-778cd9faf8c6
+
+	/// Point-in-time annual recurring revenue: Active MRR x 12.
+	measure 'Active ARR' = ```
+			[Active MRR] * 12
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2. Revenue
+		lineageTag: 3c72f02b-9210-451e-84b4-528e471a6993
+
+	/// MRR of subscriptions that started in the selected period (uses the inactive start_date relationship).
+	measure 'New MRR' = ```
+			CALCULATE (
+			    SUM ( final_subscriptions_clean[mrr_amount] ),
+			    USERELATIONSHIP ( final_subscriptions_clean[start_date], 'Date'[Date] )
+			)
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2. Revenue
+		lineageTag: 730b4f9f-486d-4941-ad5c-d18badce7442
+
+	/// MRR of subscriptions that ended (churn_flag = 1) in the selected period. This is revenue already lost, previously labelled 'MRR at Risk'.
+	measure 'Churned MRR' = ```
+			CALCULATE (
+			    SUM ( final_subscriptions_clean[mrr_amount] ),
+			    final_subscriptions_clean[churn_flag] = 1,
+			    USERELATIONSHIP ( final_subscriptions_clean[end_date], 'Date'[Date] )
+			)
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2. Revenue
+		lineageTag: 80754a28-7153-47a7-b0cc-46ba905f5db7
+
+	/// ARR of subscriptions that ended in the selected period (previously labelled 'ARR at Risk').
+	measure 'Churned ARR' = ```
+			CALCULATE (
+			    SUM ( final_subscriptions_clean[arr_amount] ),
+			    final_subscriptions_clean[churn_flag] = 1,
+			    USERELATIONSHIP ( final_subscriptions_clean[end_date], 'Date'[Date] )
+			)
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2. Revenue
+		lineageTag: f485cf13-6f5f-4e4a-ad29-aadc2a341032
+
+	/// New MRR minus Churned MRR for the selected period.
+	measure 'Net New MRR' = ```
+			[New MRR] - [Churned MRR]
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2. Revenue
+		lineageTag: aab6efb8-cbd0-4725-980d-65409114fdf7
+
+	/// Active MRR on the day before the selected period starts.
+	measure 'Opening Active MRR' = ```
+			VAR _start = MIN ( 'Date'[Date] ) - 1
+			RETURN
+			    CALCULATE ( [Active MRR], REMOVEFILTERS ( 'Date' ), 'Date'[Date] = _start )
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2. Revenue
+		lineageTag: 3ab67819-9efd-4e2a-9e3c-e5f894b0d1cf
+
+	/// Churned MRR in the period divided by Active MRR at the start of the period.
+	measure 'Gross MRR Churn Rate %' = ```
+			DIVIDE ( [Churned MRR], [Opening Active MRR] )
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 2. Revenue
+		lineageTag: b81c8b07-6659-4f98-8d1a-a7371a36eebf
+
+	/// Sum of MRR over ALL subscriptions in the filter context, including ended ones. Not a revenue figure for any date; use Active MRR instead.
+	measure 'Total MRR' = ```
+			SUM(final_subscriptions_clean[mrr_amount])
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2. Revenue
+		lineageTag: 3096f707-ac11-48c5-b209-09c372eb77f4
+
+	/// Sum of ARR over ALL subscriptions in the filter context, including ended ones. Use Active ARR for a point-in-time figure.
+	measure 'Total ARR' = ```
+			SUM(final_subscriptions_clean[arr_amount])
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 2. Revenue
+		lineageTag: 63acc19b-e417-4ca7-9cb2-f813b5addbc0
+
+	/// Number of distinct subscriptions ever created.
+	measure 'Total Subscriptions' = ```
+			DISTINCTCOUNT(final_subscriptions_clean[subscription_id])
+			```
+		formatString: #,0
+		displayFolder: 3. Subscriptions
+		lineageTag: ab539527-88fe-4ffd-9e24-1fb6868c7d78
+
+	/// Subscriptions active on the last date in the current filter context.
+	measure 'Active Subscriptions' = ```
+			VAR _asOf = MAX ( 'Date'[Date] )
+			RETURN
+			    CALCULATE (
+			        COUNTROWS ( final_subscriptions_clean ),
+			        FILTER (
+			        final_subscriptions_clean,
+			        final_subscriptions_clean[start_date] <= _asOf
+			            && ( ISBLANK ( final_subscriptions_clean[end_date] ) || final_subscriptions_clean[end_date] > _asOf )
+			    )
+			    )
+			```
+		formatString: #,0
+		displayFolder: 3. Subscriptions
+		lineageTag: 2926466a-8742-4117-87eb-8a6caa6677d5
+
+	/// Subscriptions that have ended (churn_flag = 1).
+	measure 'Churned Subscriptions' = ```
 			CALCULATE(
 			    DISTINCTCOUNT(final_subscriptions_clean[subscription_id]),
 			    final_subscriptions_clean[churn_flag] = 1
 			)
-		formatString: 0
+			```
+		formatString: #,0
+		displayFolder: 3. Subscriptions
 		lineageTag: f43d9a7c-02c8-4751-af77-efa04fa9afbf
 
-	measure 'Account Churn Rate %' = ```
-			
-			DIVIDE([Churned Accounts], [Total Accounts], 0)
-			
-			```
-		formatString: 0%;-0%;0%
-		lineageTag: b4f583c7-40b7-44de-b300-bcd3fe619f6d
-
-	measure 'Subscription Churn Rate %' =
-			
+	/// Share of all subscriptions that have ended: Churned Subscriptions / Total Subscriptions.
+	measure 'Subscription Churn Rate %' = ```
 			DIVIDE([Churned Subscriptions], [Total Subscriptions],0)
-		formatString: 0.00%;-0.00%;0.00%
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Subscriptions
 		lineageTag: baf255e0-43aa-4110-aac0-ac48a209d29d
 
-	measure 'Total MRR' = ```
-			SUM(final_subscriptions_clean[mrr_amount])
-			
-			```
-		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
-		lineageTag: 3096f707-ac11-48c5-b209-09c372eb77f4
-
-		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
-
-	measure 'Total ARR' = SUM(final_subscriptions_clean[arr_amount])
-		formatString: 0
-		lineageTag: 63acc19b-e417-4ca7-9cb2-f813b5addbc0
-
-	measure 'MRR at Risk' = ```
-			
-			CALCULATE(
-			    SUM(final_subscriptions_clean[mrr_amount]),
-			    final_subscriptions_clean[churn_flag] = 1
-			)
-			
-			```
-		formatString: 0
-		lineageTag: 80754a28-7153-47a7-b0cc-46ba905f5db7
-
-	measure 'ARR at Risk' =
-			
-			CALCULATE(
-			    SUM(final_subscriptions_clean[arr_amount]),
-			    final_subscriptions_clean[churn_flag] = 1)
-		formatString: 0
-		lineageTag: f485cf13-6f5f-4e4a-ad29-aadc2a341032
-
+	/// Subscriptions flagged as trial (zero revenue).
 	measure 'Trial Subscriptions' = ```
-			
 			CALCULATE(
 			    DISTINCTCOUNT(final_subscriptions_clean[subscription_id]),
 			    final_subscriptions_clean[is_trial] = 1
 			)
-			
 			```
-		formatString: 0
+		formatString: #,0
+		displayFolder: 3. Subscriptions
 		lineageTag: d88309fb-7f83-446c-9585-5749837cf064
 
-	measure 'Paid Subscriptions' =
-			
+	/// Subscriptions not flagged as trial.
+	measure 'Paid Subscriptions' = ```
 			CALCULATE(
 			    DISTINCTCOUNT(final_subscriptions_clean[subscription_id]),
 			    final_subscriptions_clean[is_trial] = 0
 			)
-		formatString: 0
+			```
+		formatString: #,0
+		displayFolder: 3. Subscriptions
 		lineageTag: 2957a451-45e4-4c9e-a375-d6c48028b85d
 
-	measure 'Trial Rate %' =
-			
+	/// Share of subscriptions that are trials.
+	measure 'Trial Rate %' = ```
 			DIVIDE([Trial Subscriptions], [Total Subscriptions], 0)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 3. Subscriptions
 		lineageTag: d6299fd8-5ace-45ee-9632-2580b5728f3e
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
-	measure 'Total Refund Amount' = SUM(final_churn_events_clean[refund_amount_usd])
-		lineageTag: 02593bc4-7d39-4719-9b92-f05398356775
-
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
-	measure 'Churn Event Count' =
-			
-			COUNT(final_churn_events_clean[churn_event_id])
-		formatString: 0
-		lineageTag: db7c4cab-7f71-4f02-ab4d-2cd403f4d9d0
-
-	measure 'Total Usage Events' =
-			
+	/// Number of feature-usage records.
+	measure 'Total Usage Events' = ```
 			COUNT(final_feature_usage_clean[usage_id])
-		formatString: 0
+			```
+		formatString: #,0
+		displayFolder: 4. Product Usage
 		lineageTag: 200938a6-2fcc-4a20-ad5b-69fd5c583683
 
-	measure 'Total Usage Count' =
-			
+	/// Sum of feature usage counts.
+	measure 'Total Usage Count' = ```
 			SUM(final_feature_usage_clean[usage_count])
-		formatString: 0
+			```
+		formatString: #,0
+		displayFolder: 4. Product Usage
 		lineageTag: a5269512-843d-452e-aa6e-a86fc1766dd8
 
-	measure 'Total Usage Duration' =
-			
+	/// Total time spent in features (seconds).
+	measure 'Total Usage Duration' = ```
 			SUM(final_feature_usage_clean[usage_duration_secs])
-		formatString: 0
+			```
+		formatString: #,0
+		displayFolder: 4. Product Usage
 		lineageTag: 25246b9a-30cd-4496-8a84-a6760c6ec7cf
 
-	measure 'Avg Usage Count' =
-			
+	/// Average usage count per usage record.
+	measure 'Avg Usage Count' = ```
 			AVERAGE(final_feature_usage_clean[usage_count])
+			```
+		formatString: #,0.0
+		displayFolder: 4. Product Usage
 		lineageTag: 7e790b85-cbdc-4eb5-b40f-c7774d133372
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
-	measure 'Avg Usage Duration' =
-			
+	/// Average time per usage record (seconds).
+	measure 'Avg Usage Duration' = ```
 			AVERAGE(final_feature_usage_clean[usage_duration_secs])
+			```
+		formatString: #,0
+		displayFolder: 4. Product Usage
 		lineageTag: aa5e0af1-6beb-415c-a7ca-b6aa51f8025e
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
-	measure 'Unique Features Used' =
-			
+	/// Distinct features used.
+	measure 'Unique Features Used' = ```
 			DISTINCTCOUNT(final_feature_usage_clean[feature_name])
-		formatString: 0
+			```
+		formatString: #,0
+		displayFolder: 4. Product Usage
 		lineageTag: b0a8e052-3b80-460f-89c5-741eb737ad00
 
-	measure 'Beta Feature Usage Rate %' =
-			
+	/// Share of usage records on beta features.
+	measure 'Beta Feature Usage Rate %' = ```
 			DIVIDE(
 			    CALCULATE(COUNTROWS(final_feature_usage_clean), final_feature_usage_clean[is_beta_feature] = 1),
 			    COUNTROWS(final_feature_usage_clean)
 			)
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 4. Product Usage
 		lineageTag: 8d498f1c-5c1c-43f5-9f43-a4244d0fc7ea
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
-	measure 'Total Errors' =
-			
+	/// Sum of logged errors.
+	measure 'Total Errors' = ```
 			SUM(final_feature_usage_clean[error_count])
-		formatString: 0
+			```
+		formatString: #,0
+		displayFolder: 4. Product Usage
 		lineageTag: 50326234-91f7-420f-b1f4-cd7492aecfea
 
-	measure 'Avg Error Count' =
-			
+	/// Average errors per usage record.
+	measure 'Avg Error Count' = ```
 			AVERAGE(final_feature_usage_clean[error_count])
+			```
+		formatString: #,0.00
+		displayFolder: 4. Product Usage
 		lineageTag: 5b9203cc-4bc8-45c3-b44c-a2c90d4c69c4
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
-	measure 'Error Rate per Usage' =
-			
+	/// Errors divided by usage count.
+	measure 'Error Rate per Usage' = ```
 			DIVIDE(
 			    SUM(final_feature_usage_clean[error_count]),
 			    SUM(final_feature_usage_clean[usage_count])
 			)
+			```
 		formatString: 0.00%;-0.00%;0.00%
+		displayFolder: 4. Product Usage
 		lineageTag: fc4a8298-4e3c-4fc1-8834-66485db2a4a2
 
-	measure 'Total Tickets' =
-			
+	/// Number of support tickets.
+	measure 'Total Tickets' = ```
 			COUNT(final_support_tickets_clean[ticket_id])
-		formatString: 0
+			```
+		formatString: #,0
+		displayFolder: 5. Support
 		lineageTag: 73157d8d-706f-461c-aa9e-cbac6ff3e0e9
 
-	measure 'Escalated Tickets' =
-			
+	/// Tickets with escalation_flag = 1.
+	measure 'Escalated Tickets' = ```
 			CALCULATE(
 			    COUNT(final_support_tickets_clean[ticket_id]),
 			    final_support_tickets_clean[escalation_flag] = 1
 			)
-		formatString: 0
+			```
+		formatString: #,0
+		displayFolder: 5. Support
 		lineageTag: 741d6673-9722-4d7d-b90b-b15c838b4e4f
 
-	measure 'Escalation Rate %' =
-			
+	/// Escalated Tickets / Total Tickets.
+	measure 'Escalation Rate %' = ```
 			DIVIDE(
 			    [Escalated Tickets],
 			    [Total Tickets]
 			)
-		formatString: 0.00%;-0.00%;0.00%
+			```
+		formatString: 0.0%;-0.0%;0.0%
+		displayFolder: 5. Support
 		lineageTag: 61f3734c-e651-4891-bb20-1a35d344e5d5
 
-	measure 'Avg Resolution Time (Hours)' =
-			
+	/// Average hours from ticket opening to resolution.
+	measure 'Avg Resolution Time (Hours)' = ```
 			AVERAGE(final_support_tickets_clean[resolution_time_hours])
+			```
+		formatString: #,0.0
+		displayFolder: 5. Support
 		lineageTag: f43027e3-6a24-4d07-8828-50a64218eca0
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
-	measure 'Avg First Response Time (Minutes)' =
-			
+	/// Average minutes to first response.
+	measure 'Avg First Response Time (Minutes)' = ```
 			AVERAGE(final_support_tickets_clean[first_response_time_minutes])
+			```
+		formatString: #,0.0
+		displayFolder: 5. Support
 		lineageTag: 14ba928c-1899-4ed3-ad8f-3e3ea35d4b95
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
-
-	measure 'Avg Satisfaction Score' =
-			
+	/// Average satisfaction (1 to 5) on rated tickets only; a score of 0 means 'not rated' and is excluded.
+	measure 'Avg Satisfaction Score' = ```
 			AVERAGE(final_support_tickets_clean[satisfaction_score_analytical])
+			```
+		formatString: #,0.00
+		displayFolder: 5. Support
 		lineageTag: 6fdca82c-936b-4a1f-973b-5503918f8127
 
-		annotation PBI_FormatHint = {"isGeneralNumber":true}
+	/// Accounts in the High band of the rule-based health score at 31 Dec 2024 (notebook 03, section 13.6).
+	measure 'High Risk Accounts' = ```
+			CALCULATE ( COUNTROWS ( at_risk_accounts ), at_risk_accounts[Risk Band] = "High" )
+			```
+		formatString: #,0
+		displayFolder: 6. Account Health
+		lineageTag: f2ea39b2-a43b-4118-ae4a-e3c74c3cd5f6
+
+	/// Active ARR held by High-risk accounts. The health score is a prioritisation checklist; its back-test does not show predictive power on this data.
+	measure 'High Risk ARR' = ```
+			CALCULATE ( SUM ( at_risk_accounts[ARR at Stake] ), at_risk_accounts[Risk Band] = "High" )
+			```
+		formatString: \$#,0;(\$#,0);\$#,0
+		displayFolder: 6. Account Health
+		lineageTag: 6a5a6591-73ac-4825-8754-6f2cc1a3e51c
 
 	column Column
 		isHidden
 		formatString: 0
-		lineageTag: 16090f1c-521d-4ee1-89ac-833e9bae7f55
 		summarizeBy: sum
 		isNameInferred
 		sourceColumn: [Column]
@@ -245,4 +392,3 @@ table Dax_measures
 	annotation PBI_Id = 0f61bb8e78954cd8b847b1746859d4e1
 
 	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
-

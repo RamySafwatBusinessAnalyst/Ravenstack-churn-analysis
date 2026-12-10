@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "46ddb19012369980e0ba",
   "position": {
-    "x": 896.00000000000011,
+    "x": 896.0000000000001,
     "y": 128,
     "z": 4000,
     "height": 96,
@@ -23,12 +23,12 @@
                       "Entity": "Dax_measures"
                     }
                   },
-                  "Property": "Total MRR"
+                  "Property": "Active ARR"
                 }
               },
-              "queryRef": "Dax_measures.Total MRR",
-              "nativeQueryRef": "Total Revenue",
-              "displayName": "Total Revenue"
+              "queryRef": "Dax_measures.Active ARR",
+              "nativeQueryRef": "Active ARR",
+              "displayName": "Active ARR"
             }
           ]
         }
@@ -43,7 +43,7 @@
                     "Entity": "Dax_measures"
                   }
                 },
-                "Property": "Total MRR"
+                "Property": "Active ARR"
               }
             },
             "direction": "Descending"

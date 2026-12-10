@@ -30,7 +30,7 @@ cultureInfo en-US
 			      "Definition": {
 			        "Binding": {
 			          "ConceptualEntity": "Dax_measures",
-			          "ConceptualProperty": "MRR at Risk"
+			          "ConceptualProperty": "Churned MRR"
 			        }
 			      },
 			      "State": "Generated",

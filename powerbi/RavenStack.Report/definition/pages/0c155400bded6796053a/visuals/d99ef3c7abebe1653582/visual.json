@@ -356,7 +356,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Account Churn Rate % by Industry'"
+                  "Value": "'Account Churn Rate by Industry (DevTools highest, p = 0.07)'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

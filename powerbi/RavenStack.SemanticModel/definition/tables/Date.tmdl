@@ -1,0 +1,103 @@
+/// Calendar covering the dataset (Jan 2023 to Dec 2024). Marked as the model's date table; auto date/time is turned off.
+table Date
+	lineageTag: 6ba2aa73-6eb5-459f-a6e9-ae784262ede8
+	dataCategory: Time
+
+	column Date
+		dataType: dateTime
+		formatString: yyyy-mm-dd
+		isKey
+		lineageTag: 19badee9-3f61-43a5-b305-9b82b0079394
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Date]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Year
+		dataType: int64
+		formatString: 0
+		lineageTag: dbedd333-e6da-4993-a870-12cd8b1ef5c6
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Quarter'
+		dataType: string
+		lineageTag: 083c0288-f382-4c41-ad77-70f5d2528d4c
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Quarter]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Number'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: fc879738-795d-4e97-b6c6-8961c506f1b9
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month'
+		dataType: string
+		lineageTag: 90abb86d-277a-40b7-8fd5-d1f1d7761be8
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month]
+		sortByColumn: 'Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month'
+		dataType: string
+		lineageTag: 4217b4c9-3e64-4be7-81ed-ec301f54e55b
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month]
+		sortByColumn: 'Year Month Number'
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Year Month Number'
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 47f72ab6-bbf0-4aa3-ab81-684588aa5279
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Year Month Number]
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Month Start'
+		dataType: dateTime
+		formatString: mmm yyyy
+		lineageTag: 2f3e36eb-e660-409a-ae33-ba692a84ab46
+		summarizeBy: none
+		isNameInferred
+		sourceColumn: [Month Start]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Date = calculated
+		mode: import
+		source = ```
+				ADDCOLUMNS (
+				    CALENDAR ( DATE ( 2023, 1, 1 ), DATE ( 2024, 12, 31 ) ),
+				    "Year", YEAR ( [Date] ),
+				    "Quarter", "Q" & QUARTER ( [Date] ) & " " & YEAR ( [Date] ),
+				    "Month Number", MONTH ( [Date] ),
+				    "Month", FORMAT ( [Date], "MMM" ),
+				    "Year Month", FORMAT ( [Date], "MMM YYYY" ),
+				    "Year Month Number", YEAR ( [Date] ) * 100 + MONTH ( [Date] ),
+				    "Month Start", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 )
+				)
+				```
+
+	annotation PBI_Id = e3eee17da8e14a10a6aaaa78e8e978f8

@@ -1,0 +1,7 @@
+/// Folder that holds the cleaned CSV files from notebooks 01 and 03 (must end with a backslash).
+expression DataFolder = "F:\Projects\2.Ravenstack\Python\Output\Data Quality Assessment\" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 1104fd2a-37d6-4b22-9b76-532cc314b837
+
+	annotation PBI_NavigationStepName = Navigation
+
+	annotation PBI_ResultType = Text

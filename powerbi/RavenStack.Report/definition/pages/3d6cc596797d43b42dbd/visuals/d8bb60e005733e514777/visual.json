@@ -28,7 +28,8 @@
               },
               "queryRef": "final_accounts_clean.plan_tier",
               "nativeQueryRef": "plan_tier",
-              "active": true
+              "active": true,
+              "displayName": "Plan Tier"
             }
           ]
         },
@@ -284,7 +285,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Usage Volume by plan_tier'"
+                  "Value": "'Usage Volume by Plan Tier'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

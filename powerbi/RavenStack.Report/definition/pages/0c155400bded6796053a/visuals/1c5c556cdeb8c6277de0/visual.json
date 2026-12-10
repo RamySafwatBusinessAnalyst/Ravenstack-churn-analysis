@@ -28,7 +28,8 @@
               },
               "queryRef": "final_accounts_clean.country",
               "nativeQueryRef": "country",
-              "active": true
+              "active": true,
+              "displayName": "Country"
             }
           ]
         },
@@ -327,7 +328,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Account Churn Rate % by country'"
+                  "Value": "'Account Churn Rate by Country (no significant difference)'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

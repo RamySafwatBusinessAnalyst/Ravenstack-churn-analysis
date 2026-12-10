@@ -28,7 +28,8 @@
               },
               "queryRef": "final_churn_events_clean.reason_code",
               "nativeQueryRef": "reason_code",
-              "active": true
+              "active": true,
+              "displayName": "Churn Reason"
             }
           ]
         },
@@ -517,6 +518,13 @@
               "expr": {
                 "Literal": {
                   "Value": "17D"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

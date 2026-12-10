@@ -28,7 +28,8 @@
               },
               "queryRef": "final_accounts_clean.plan_tier",
               "nativeQueryRef": "plan_tier",
-              "active": true
+              "active": true,
+              "displayName": "Plan Tier"
             }
           ]
         }

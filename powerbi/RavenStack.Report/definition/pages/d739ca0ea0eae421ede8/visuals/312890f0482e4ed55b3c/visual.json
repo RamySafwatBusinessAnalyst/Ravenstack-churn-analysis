@@ -28,7 +28,8 @@
               },
               "queryRef": "final_subscriptions_clean.billing_frequency",
               "nativeQueryRef": "billing_frequency",
-              "active": true
+              "active": true,
+              "displayName": "Billing Frequency"
             }
           ]
         }

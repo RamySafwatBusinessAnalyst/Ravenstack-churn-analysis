@@ -24,11 +24,6 @@ table final_subscriptions_clean
 		summarizeBy: none
 		sourceColumn: start_date
 
-		variation Variation
-			isDefault
-			relationship: ccf6d6ae-e60d-44e5-b737-ea291b821e77
-			defaultHierarchy: LocalDateTable_a02e06ff-532c-46a9-ada2-5ac3878e08a7.'Date Hierarchy'
-
 		annotation SummarizationSetBy = Automatic
 
 		annotation UnderlyingDateTimeDataType = Date
@@ -41,11 +36,6 @@ table final_subscriptions_clean
 		lineageTag: 68fdf4cd-d5da-42f2-a68d-8987d89c7a53
 		summarizeBy: none
 		sourceColumn: end_date
-
-		variation Variation
-			isDefault
-			relationship: c1aee161-fb40-4603-8324-936d4c6a41a7
-			defaultHierarchy: LocalDateTable_5b77bf65-da1b-4cef-ac99-d835c4c6b0c2.'Date Hierarchy'
 
 		annotation SummarizationSetBy = Automatic
 
@@ -157,7 +147,7 @@ table final_subscriptions_clean
 		mode: import
 		source =
 				let
-				    Source = Csv.Document(File.Contents("F:\Projects\2.Ravenstack\Python\Output\Data Quality Assessment\final_subscriptions_clean (2).xls"),[Delimiter=","]),
+				    Source = Csv.Document(File.Contents(DataFolder & "final_subscriptions_clean.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
 				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
 				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"subscription_id", type text}, {"account_id", type text}, {"start_date", type date}, {"end_date", type date}, {"plan_tier", type text}, {"seats", Int64.Type}, {"mrr_amount", Int64.Type}, {"arr_amount", Int64.Type}, {"is_trial", Int64.Type}, {"upgrade_flag", Int64.Type}, {"downgrade_flag", Int64.Type}, {"churn_flag", Int64.Type}, {"billing_frequency", type text}, {"auto_renew_flag", Int64.Type}})
 				in

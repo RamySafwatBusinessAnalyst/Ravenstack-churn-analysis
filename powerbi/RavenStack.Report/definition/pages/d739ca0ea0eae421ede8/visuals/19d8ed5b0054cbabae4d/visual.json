@@ -2,7 +2,7 @@
   "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.15.0/schema.json",
   "name": "19d8ed5b0054cbabae4d",
   "position": {
-    "x": 896.00000000000011,
+    "x": 896.0000000000001,
     "y": 208,
     "z": 7000,
     "height": 144,
@@ -363,7 +363,14 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Account Churn Rate % by Industry'"
+                  "Value": "'Account Churn Rate by Industry (DevTools highest, p = 0.07)'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
                 }
               }
             }

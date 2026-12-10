@@ -23,12 +23,12 @@
                       "Entity": "Dax_measures"
                     }
                   },
-                  "Property": "MRR at Risk"
+                  "Property": "Churned MRR"
                 }
               },
-              "queryRef": "Dax_measures.MRR at Risk",
-              "nativeQueryRef": "Revenue at Risk",
-              "displayName": "Revenue at Risk"
+              "queryRef": "Dax_measures.Churned MRR",
+              "nativeQueryRef": "Churned MRR",
+              "displayName": "Churned MRR"
             }
           ]
         }
@@ -43,7 +43,7 @@
                     "Entity": "Dax_measures"
                   }
                 },
-                "Property": "MRR at Risk"
+                "Property": "Churned MRR"
               }
             },
             "direction": "Descending"

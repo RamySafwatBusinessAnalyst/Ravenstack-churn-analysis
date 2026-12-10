@@ -28,7 +28,8 @@
               },
               "queryRef": "final_accounts_clean.country",
               "nativeQueryRef": "country",
-              "active": true
+              "active": true,
+              "displayName": "Country"
             }
           ]
         },
@@ -42,12 +43,12 @@
                       "Entity": "Dax_measures"
                     }
                   },
-                  "Property": "Total MRR"
+                  "Property": "Active MRR"
                 }
               },
-              "queryRef": "Dax_measures.Total MRR",
-              "nativeQueryRef": "Total Revenue",
-              "displayName": "Total Revenue"
+              "queryRef": "Dax_measures.Active MRR",
+              "nativeQueryRef": "Active MRR",
+              "displayName": "Active MRR"
             }
           ]
         }
@@ -62,7 +63,7 @@
                     "Entity": "Dax_measures"
                   }
                 },
-                "Property": "Total MRR"
+                "Property": "Active MRR"
               }
             },
             "direction": "Descending"
@@ -276,7 +277,7 @@
             "text": {
               "expr": {
                 "Literal": {
-                  "Value": "'Revenue by Country'"
+                  "Value": "'Active MRR by Country (31 Dec 2024)'"
                 }
               }
             },
