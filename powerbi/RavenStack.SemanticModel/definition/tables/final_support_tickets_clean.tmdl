@@ -1,0 +1,116 @@
+table final_support_tickets_clean
+	lineageTag: 12775528-537f-4882-9b1d-f1e9f5d6cd17
+
+	column ticket_id
+		dataType: string
+		lineageTag: 1bc2ab44-08ef-42fd-b821-a7a470e76b76
+		summarizeBy: none
+		sourceColumn: ticket_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_id
+		dataType: string
+		lineageTag: 3f32ebeb-1b5d-46d9-ac72-9214421f1719
+		summarizeBy: none
+		sourceColumn: account_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column submitted_at
+		dataType: dateTime
+		formatString: mm/dd/yyyy
+		lineageTag: 6ba7e90a-ded0-4b30-8f52-c0e51e6bc0ef
+		summarizeBy: none
+		sourceColumn: submitted_at
+
+		variation Variation
+			isDefault
+			relationship: 490737a7-1aaf-4fc8-a39a-9c0cf62db4f1
+			defaultHierarchy: LocalDateTable_87fa8616-aa25-49c5-a1a1-de3b5ada6daf.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column closed_at
+		dataType: dateTime
+		formatString: mm/dd/yyyy
+		lineageTag: c7ac22aa-9029-450a-a5d8-d247cbde4bd7
+		summarizeBy: none
+		sourceColumn: closed_at
+
+		variation Variation
+			isDefault
+			relationship: 4b0fafb5-2844-403b-97e8-c62161e7b733
+			defaultHierarchy: LocalDateTable_c217383f-9f65-4f6b-afb1-6a357ef53e1f.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column resolution_time_hours
+		dataType: int64
+		formatString: 0
+		lineageTag: aee5c2fe-29b9-4e95-9ff2-c20f95df6f15
+		summarizeBy: sum
+		sourceColumn: resolution_time_hours
+
+		annotation SummarizationSetBy = Automatic
+
+	column priority
+		dataType: string
+		lineageTag: 95e5a160-24dc-4218-8b11-35bd382c7487
+		summarizeBy: none
+		sourceColumn: priority
+
+		annotation SummarizationSetBy = Automatic
+
+	column first_response_time_minutes
+		dataType: int64
+		formatString: 0
+		lineageTag: 8be76c87-5263-4ab3-afba-d15501ccb5b2
+		summarizeBy: sum
+		sourceColumn: first_response_time_minutes
+
+		annotation SummarizationSetBy = Automatic
+
+	column satisfaction_score
+		dataType: int64
+		formatString: 0
+		lineageTag: 40800a59-1327-4d3c-8c29-71cc88fd10eb
+		summarizeBy: sum
+		sourceColumn: satisfaction_score
+
+		annotation SummarizationSetBy = Automatic
+
+	column escalation_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: a547fa30-2e77-409f-81ac-31d4adbdfc80
+		summarizeBy: none
+		sourceColumn: escalation_flag
+
+		annotation SummarizationSetBy = User
+
+	column satisfaction_score_analytical
+		dataType: int64
+		formatString: 0
+		lineageTag: 3a9b59ac-652f-4e7c-b926-c817305fdcca
+		summarizeBy: sum
+		sourceColumn: satisfaction_score_analytical
+
+		annotation SummarizationSetBy = Automatic
+
+	partition final_support_tickets_clean = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("F:\Projects\2.Ravenstack\Python\Output\Data Quality Assessment\final_support_tickets_clean (2).xls"),[Delimiter=","]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"ticket_id", type text}, {"account_id", type text}, {"submitted_at", type datetime}, {"closed_at", type datetime}, {"resolution_time_hours", Int64.Type}, {"priority", type text}, {"first_response_time_minutes", Int64.Type}, {"satisfaction_score", Int64.Type}, {"escalation_flag", Int64.Type}, {"satisfaction_score_analytical", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

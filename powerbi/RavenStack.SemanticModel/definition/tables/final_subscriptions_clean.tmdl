@@ -1,0 +1,167 @@
+table final_subscriptions_clean
+	lineageTag: 40a726ac-ebcc-4a4f-ab3f-b24943290c26
+
+	column subscription_id
+		dataType: string
+		lineageTag: 273d7680-448f-4c94-8a33-fd8ab9775b48
+		summarizeBy: none
+		sourceColumn: subscription_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_id
+		dataType: string
+		lineageTag: 6d0692d3-2e50-4a14-91c9-1d8425a4ea64
+		summarizeBy: none
+		sourceColumn: account_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column start_date
+		dataType: dateTime
+		formatString: mm/dd/yy
+		lineageTag: 79e805e5-eb01-4e00-8b3e-e7d29929178d
+		summarizeBy: none
+		sourceColumn: start_date
+
+		variation Variation
+			isDefault
+			relationship: ccf6d6ae-e60d-44e5-b737-ea291b821e77
+			defaultHierarchy: LocalDateTable_a02e06ff-532c-46a9-ada2-5ac3878e08a7.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column end_date
+		dataType: dateTime
+		formatString: mm/dd/yy
+		lineageTag: 68fdf4cd-d5da-42f2-a68d-8987d89c7a53
+		summarizeBy: none
+		sourceColumn: end_date
+
+		variation Variation
+			isDefault
+			relationship: c1aee161-fb40-4603-8324-936d4c6a41a7
+			defaultHierarchy: LocalDateTable_5b77bf65-da1b-4cef-ac99-d835c4c6b0c2.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column plan_tier
+		dataType: string
+		lineageTag: 3a81ead4-067a-40b3-9c70-bc9565f0b551
+		summarizeBy: none
+		sourceColumn: plan_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column seats
+		dataType: int64
+		formatString: 0
+		lineageTag: 2a4ddcc1-634c-42ca-8ced-14ba8fa62eab
+		summarizeBy: sum
+		sourceColumn: seats
+
+		annotation SummarizationSetBy = Automatic
+
+	column mrr_amount
+		dataType: int64
+		formatString: \$#,0;(\$#,0);\$#,0
+		lineageTag: 41da1e72-1a89-4f1f-966a-d7e870ffd53a
+		summarizeBy: sum
+		sourceColumn: mrr_amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column arr_amount
+		dataType: int64
+		formatString: \$#,0.###############;(\$#,0.###############);\$#,0.###############
+		lineageTag: 0effcda9-36c8-4ba4-9e80-f7b5ee349cb4
+		summarizeBy: sum
+		sourceColumn: arr_amount
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_trial
+		dataType: int64
+		formatString: 0
+		lineageTag: 09caf0be-94ca-4a36-913e-3c90d0f2d9a9
+		summarizeBy: none
+		sourceColumn: is_trial
+
+		annotation SummarizationSetBy = User
+
+	column upgrade_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: f2413f76-b25e-4ee1-979f-d247023719d1
+		summarizeBy: none
+		sourceColumn: upgrade_flag
+
+		annotation SummarizationSetBy = User
+
+	column downgrade_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: 1cd52cab-1798-4519-b026-cda3263453c1
+		summarizeBy: none
+		sourceColumn: downgrade_flag
+
+		annotation SummarizationSetBy = User
+
+	column churn_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: 90745372-ec51-47ba-b226-cef7ad17490f
+		summarizeBy: none
+		sourceColumn: churn_flag
+
+		annotation SummarizationSetBy = User
+
+	column billing_frequency
+		dataType: string
+		lineageTag: 126ae136-7841-47c9-b33b-2b90c2159d8a
+		summarizeBy: none
+		sourceColumn: billing_frequency
+
+		annotation SummarizationSetBy = Automatic
+
+	column auto_renew_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: 36b79021-c31c-489d-8a11-91279ba656ac
+		summarizeBy: none
+		sourceColumn: auto_renew_flag
+
+		annotation SummarizationSetBy = User
+
+	column 'Trial Status' = ```
+			
+			IF(final_subscriptions_clean[is_trial] = 1, "Trial", "Paid")
+			
+			```
+		lineageTag: 5d399391-9726-4da6-af19-9290bb9cf7a9
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition final_subscriptions_clean = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("F:\Projects\2.Ravenstack\Python\Output\Data Quality Assessment\final_subscriptions_clean (2).xls"),[Delimiter=","]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"subscription_id", type text}, {"account_id", type text}, {"start_date", type date}, {"end_date", type date}, {"plan_tier", type text}, {"seats", Int64.Type}, {"mrr_amount", Int64.Type}, {"arr_amount", Int64.Type}, {"is_trial", Int64.Type}, {"upgrade_flag", Int64.Type}, {"downgrade_flag", Int64.Type}, {"churn_flag", Int64.Type}, {"billing_frequency", type text}, {"auto_renew_flag", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,248 @@
+table Dax_measures
+	lineageTag: 3297b0c6-b927-48b1-a357-ecc4045b50a7
+
+	measure 'Total Accounts' = DISTINCTCOUNT(final_accounts_clean[account_id])
+		formatString: 0
+		lineageTag: 08baaa18-52e0-4d25-906f-be512deab5b1
+
+	measure 'Total Subscriptions' = DISTINCTCOUNT(final_subscriptions_clean[subscription_id])
+		formatString: 0
+		lineageTag: ab539527-88fe-4ffd-9e24-1fb6868c7d78
+
+	measure 'Churned Accounts' = ```
+			
+			CALCULATE(
+			    DISTINCTCOUNT(final_accounts_clean[account_id]),
+			    final_accounts_clean[churn_flag] = 1
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 70ca5cd0-a79d-42ad-b3c7-4bb47aaa8fb0
+
+	measure 'Churned Subscriptions' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(final_subscriptions_clean[subscription_id]),
+			    final_subscriptions_clean[churn_flag] = 1
+			)
+		formatString: 0
+		lineageTag: f43d9a7c-02c8-4751-af77-efa04fa9afbf
+
+	measure 'Account Churn Rate %' = ```
+			
+			DIVIDE([Churned Accounts], [Total Accounts], 0)
+			
+			```
+		formatString: 0%;-0%;0%
+		lineageTag: b4f583c7-40b7-44de-b300-bcd3fe619f6d
+
+	measure 'Subscription Churn Rate %' =
+			
+			DIVIDE([Churned Subscriptions], [Total Subscriptions],0)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: baf255e0-43aa-4110-aac0-ac48a209d29d
+
+	measure 'Total MRR' = ```
+			SUM(final_subscriptions_clean[mrr_amount])
+			
+			```
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: 3096f707-ac11-48c5-b209-09c372eb77f4
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	measure 'Total ARR' = SUM(final_subscriptions_clean[arr_amount])
+		formatString: 0
+		lineageTag: 63acc19b-e417-4ca7-9cb2-f813b5addbc0
+
+	measure 'MRR at Risk' = ```
+			
+			CALCULATE(
+			    SUM(final_subscriptions_clean[mrr_amount]),
+			    final_subscriptions_clean[churn_flag] = 1
+			)
+			
+			```
+		formatString: 0
+		lineageTag: 80754a28-7153-47a7-b0cc-46ba905f5db7
+
+	measure 'ARR at Risk' =
+			
+			CALCULATE(
+			    SUM(final_subscriptions_clean[arr_amount]),
+			    final_subscriptions_clean[churn_flag] = 1)
+		formatString: 0
+		lineageTag: f485cf13-6f5f-4e4a-ad29-aadc2a341032
+
+	measure 'Trial Subscriptions' = ```
+			
+			CALCULATE(
+			    DISTINCTCOUNT(final_subscriptions_clean[subscription_id]),
+			    final_subscriptions_clean[is_trial] = 1
+			)
+			
+			```
+		formatString: 0
+		lineageTag: d88309fb-7f83-446c-9585-5749837cf064
+
+	measure 'Paid Subscriptions' =
+			
+			CALCULATE(
+			    DISTINCTCOUNT(final_subscriptions_clean[subscription_id]),
+			    final_subscriptions_clean[is_trial] = 0
+			)
+		formatString: 0
+		lineageTag: 2957a451-45e4-4c9e-a375-d6c48028b85d
+
+	measure 'Trial Rate %' =
+			
+			DIVIDE([Trial Subscriptions], [Total Subscriptions], 0)
+		lineageTag: d6299fd8-5ace-45ee-9632-2580b5728f3e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Refund Amount' = SUM(final_churn_events_clean[refund_amount_usd])
+		lineageTag: 02593bc4-7d39-4719-9b92-f05398356775
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Churn Event Count' =
+			
+			COUNT(final_churn_events_clean[churn_event_id])
+		formatString: 0
+		lineageTag: db7c4cab-7f71-4f02-ab4d-2cd403f4d9d0
+
+	measure 'Total Usage Events' =
+			
+			COUNT(final_feature_usage_clean[usage_id])
+		formatString: 0
+		lineageTag: 200938a6-2fcc-4a20-ad5b-69fd5c583683
+
+	measure 'Total Usage Count' =
+			
+			SUM(final_feature_usage_clean[usage_count])
+		formatString: 0
+		lineageTag: a5269512-843d-452e-aa6e-a86fc1766dd8
+
+	measure 'Total Usage Duration' =
+			
+			SUM(final_feature_usage_clean[usage_duration_secs])
+		formatString: 0
+		lineageTag: 25246b9a-30cd-4496-8a84-a6760c6ec7cf
+
+	measure 'Avg Usage Count' =
+			
+			AVERAGE(final_feature_usage_clean[usage_count])
+		lineageTag: 7e790b85-cbdc-4eb5-b40f-c7774d133372
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Usage Duration' =
+			
+			AVERAGE(final_feature_usage_clean[usage_duration_secs])
+		lineageTag: aa5e0af1-6beb-415c-a7ca-b6aa51f8025e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Unique Features Used' =
+			
+			DISTINCTCOUNT(final_feature_usage_clean[feature_name])
+		formatString: 0
+		lineageTag: b0a8e052-3b80-460f-89c5-741eb737ad00
+
+	measure 'Beta Feature Usage Rate %' =
+			
+			DIVIDE(
+			    CALCULATE(COUNTROWS(final_feature_usage_clean), final_feature_usage_clean[is_beta_feature] = 1),
+			    COUNTROWS(final_feature_usage_clean)
+			)
+		lineageTag: 8d498f1c-5c1c-43f5-9f43-a4244d0fc7ea
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Total Errors' =
+			
+			SUM(final_feature_usage_clean[error_count])
+		formatString: 0
+		lineageTag: 50326234-91f7-420f-b1f4-cd7492aecfea
+
+	measure 'Avg Error Count' =
+			
+			AVERAGE(final_feature_usage_clean[error_count])
+		lineageTag: 5b9203cc-4bc8-45c3-b44c-a2c90d4c69c4
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Error Rate per Usage' =
+			
+			DIVIDE(
+			    SUM(final_feature_usage_clean[error_count]),
+			    SUM(final_feature_usage_clean[usage_count])
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: fc4a8298-4e3c-4fc1-8834-66485db2a4a2
+
+	measure 'Total Tickets' =
+			
+			COUNT(final_support_tickets_clean[ticket_id])
+		formatString: 0
+		lineageTag: 73157d8d-706f-461c-aa9e-cbac6ff3e0e9
+
+	measure 'Escalated Tickets' =
+			
+			CALCULATE(
+			    COUNT(final_support_tickets_clean[ticket_id]),
+			    final_support_tickets_clean[escalation_flag] = 1
+			)
+		formatString: 0
+		lineageTag: 741d6673-9722-4d7d-b90b-b15c838b4e4f
+
+	measure 'Escalation Rate %' =
+			
+			DIVIDE(
+			    [Escalated Tickets],
+			    [Total Tickets]
+			)
+		formatString: 0.00%;-0.00%;0.00%
+		lineageTag: 61f3734c-e651-4891-bb20-1a35d344e5d5
+
+	measure 'Avg Resolution Time (Hours)' =
+			
+			AVERAGE(final_support_tickets_clean[resolution_time_hours])
+		lineageTag: f43027e3-6a24-4d07-8828-50a64218eca0
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg First Response Time (Minutes)' =
+			
+			AVERAGE(final_support_tickets_clean[first_response_time_minutes])
+		lineageTag: 14ba928c-1899-4ed3-ad8f-3e3ea35d4b95
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'Avg Satisfaction Score' =
+			
+			AVERAGE(final_support_tickets_clean[satisfaction_score_analytical])
+		lineageTag: 6fdca82c-936b-4a1f-973b-5503918f8127
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Column
+		isHidden
+		formatString: 0
+		lineageTag: 16090f1c-521d-4ee1-89ac-833e9bae7f55
+		summarizeBy: sum
+		isNameInferred
+		sourceColumn: [Column]
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Dax_measures = calculated
+		mode: import
+		source = Row("Column", BLANK())
+
+	annotation PBI_Id = 0f61bb8e78954cd8b847b1746859d4e1
+
+	annotation 436ba87b-9c83-4389-a31b-ebd06a36be98 = {"Expression":""}
+

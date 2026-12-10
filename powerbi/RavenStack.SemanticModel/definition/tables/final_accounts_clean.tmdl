@@ -1,0 +1,108 @@
+table final_accounts_clean
+	lineageTag: 212ea206-de27-4471-b949-02e49f71f2dd
+
+	column account_id
+		dataType: string
+		lineageTag: e4ce2c3a-c13c-4a9e-991e-e88bd1edfe02
+		summarizeBy: none
+		sourceColumn: account_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_name
+		dataType: string
+		lineageTag: 5fb2bd33-1b3e-4137-8648-b1976d2243b6
+		summarizeBy: none
+		sourceColumn: account_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column industry
+		dataType: string
+		lineageTag: aaa5ee2d-43a6-4d15-a0a1-6e7f80d31859
+		summarizeBy: none
+		sourceColumn: industry
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: 35555700-6ff5-4a7e-9e73-b46a57d6ae31
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column signup_date
+		dataType: dateTime
+		formatString: mm/dd/yy
+		lineageTag: c4b3430f-fa18-45d3-89fb-3fb2b55551cc
+		summarizeBy: none
+		sourceColumn: signup_date
+
+		variation Variation
+			isDefault
+			relationship: 82945288-e9e9-4d43-9141-db84be8c9874
+			defaultHierarchy: LocalDateTable_c807e002-0a7c-4f0c-bdaa-f368a482b185.'Date Hierarchy'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column referral_source
+		dataType: string
+		lineageTag: ac86bf1d-b7d8-420f-845f-f5db6e3197c5
+		summarizeBy: none
+		sourceColumn: referral_source
+
+		annotation SummarizationSetBy = Automatic
+
+	column plan_tier
+		dataType: string
+		lineageTag: f95d7da8-b445-40c3-a4fe-5645669777f0
+		summarizeBy: none
+		sourceColumn: plan_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column seats
+		dataType: int64
+		formatString: 0
+		lineageTag: 0ab8ab31-df5e-4a16-9a03-2ccd9cb44fb0
+		summarizeBy: sum
+		sourceColumn: seats
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_trial
+		dataType: int64
+		formatString: 0
+		lineageTag: 6b3739f9-9aa7-485b-9add-a13641865219
+		summarizeBy: none
+		sourceColumn: is_trial
+
+		annotation SummarizationSetBy = User
+
+	column churn_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: 71b4a32b-9ca4-4f0b-9188-5adb0c81b302
+		summarizeBy: none
+		sourceColumn: churn_flag
+
+		annotation SummarizationSetBy = User
+
+	partition final_accounts_clean = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents("F:\Projects\2.Ravenstack\Python\Output\Data Quality Assessment\final_accounts_clean (2).xls"),[Delimiter=","]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"account_id", type text}, {"account_name", type text}, {"industry", type text}, {"country", type text}, {"signup_date", type date}, {"referral_source", type text}, {"plan_tier", type text}, {"seats", Int64.Type}, {"is_trial", Int64.Type}, {"churn_flag", Int64.Type}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+
