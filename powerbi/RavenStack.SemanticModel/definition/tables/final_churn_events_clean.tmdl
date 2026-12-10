@@ -1,0 +1,98 @@
+table final_churn_events_clean
+	lineageTag: 2289c234-ee90-42d5-8364-e18b2e828912
+
+	column churn_event_id
+		dataType: string
+		lineageTag: 7739da4a-e4fc-4ffa-9393-e27560a4d400
+		summarizeBy: none
+		sourceColumn: churn_event_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column account_id
+		dataType: string
+		lineageTag: d4fbb784-7f42-49ee-856b-f253a648fe9b
+		summarizeBy: none
+		sourceColumn: account_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column churn_date
+		dataType: dateTime
+		formatString: mm/dd/yy
+		lineageTag: de09815e-d8cb-4169-a5cc-f2d7454056de
+		summarizeBy: none
+		sourceColumn: churn_date
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation PBI_FormatHint = {"isDateTimeCustom":true}
+
+	column reason_code
+		dataType: string
+		lineageTag: 6229393a-5ce4-40d0-b9a1-915d159e3aa0
+		summarizeBy: none
+		sourceColumn: reason_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column refund_amount_usd
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$#,0.00
+		lineageTag: aefaf843-29a1-4457-8be0-0a42a39d3f3e
+		summarizeBy: sum
+		sourceColumn: refund_amount_usd
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"currencyCulture":"en-US"}
+
+	column preceding_upgrade_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: d099f676-bb5c-4ee2-8fe6-249b112ea9d0
+		summarizeBy: none
+		sourceColumn: preceding_upgrade_flag
+
+		annotation SummarizationSetBy = User
+
+	column preceding_downgrade_flag
+		dataType: int64
+		formatString: 0
+		lineageTag: c352bbe9-4953-481a-8616-8095ef233fa8
+		summarizeBy: none
+		sourceColumn: preceding_downgrade_flag
+
+		annotation SummarizationSetBy = User
+
+	column is_reactivation
+		dataType: int64
+		formatString: 0
+		lineageTag: c8fb1de3-779e-47ed-a008-00cd38a8bae7
+		summarizeBy: none
+		sourceColumn: is_reactivation
+
+		annotation SummarizationSetBy = User
+
+	column feedback_text
+		dataType: string
+		lineageTag: 35e07326-e51a-4792-befd-56b6b39a1f6d
+		summarizeBy: none
+		sourceColumn: feedback_text
+
+		annotation SummarizationSetBy = Automatic
+
+	partition final_churn_events_clean = m
+		mode: import
+		source =
+				let
+				    Source = Csv.Document(File.Contents(DataFolder & "final_churn_events_clean.csv"),[Delimiter=",", Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+				    #"Promoted Headers" = Table.PromoteHeaders(Source, [PromoteAllScalars=true]),
+				    #"Changed Type" = Table.TransformColumnTypes(#"Promoted Headers",{{"churn_event_id", type text}, {"account_id", type text}, {"churn_date", type date}, {"reason_code", type text}, {"refund_amount_usd", type number}, {"preceding_upgrade_flag", Int64.Type}, {"preceding_downgrade_flag", Int64.Type}, {"is_reactivation", Int64.Type}, {"feedback_text", type text}})
+				in
+				    #"Changed Type"
+
+	annotation PBI_ResultType = Table
+

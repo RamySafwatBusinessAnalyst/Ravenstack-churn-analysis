@@ -1,0 +1,25 @@
+model Model
+	culture: en-US
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-US
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["DataFolder","final_accounts_clean","final_churn_events_clean","final_feature_usage_clean","final_subscriptions_clean","final_support_tickets_clean","at_risk_accounts"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table final_accounts_clean
+ref table final_churn_events_clean
+ref table final_feature_usage_clean
+ref table final_subscriptions_clean
+ref table final_support_tickets_clean
+ref table Date
+ref table at_risk_accounts
+ref table Dax_measures
+
+ref cultureInfo en-US
+

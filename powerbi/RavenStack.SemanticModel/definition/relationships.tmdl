@@ -1,0 +1,38 @@
+relationship AutoDetected_20147747-87d8-43f0-bc97-443c7fff9169
+	fromColumn: final_churn_events_clean.account_id
+	toColumn: final_accounts_clean.account_id
+
+relationship AutoDetected_a61e1459-fcf0-4e02-a0ed-5662e567031b
+	fromColumn: final_subscriptions_clean.account_id
+	toColumn: final_accounts_clean.account_id
+
+relationship AutoDetected_d17b94a1-3006-4af6-9609-6ab4497cc7dc
+	fromColumn: final_feature_usage_clean.subscription_id
+	toColumn: final_subscriptions_clean.subscription_id
+
+relationship AutoDetected_e80bce4a-8cbc-4748-a6dc-c407849d7672
+	fromColumn: final_support_tickets_clean.account_id
+	toColumn: final_accounts_clean.account_id
+
+relationship c8a301ad-3ede-41aa-998d-e49ccbe3b676
+	fromColumn: final_churn_events_clean.churn_date
+	toColumn: 'Date'.Date
+
+relationship 1d99ce2d-4589-4b17-b652-24c84cdb9386
+	fromColumn: final_feature_usage_clean.usage_date
+	toColumn: 'Date'.Date
+
+relationship 8ab32b82-947a-438e-974c-ee07580601ca
+	isActive: false
+	fromColumn: final_subscriptions_clean.start_date
+	toColumn: 'Date'.Date
+
+relationship 91699bb1-7fb0-4211-ac2a-260e943dc4d6
+	isActive: false
+	fromColumn: final_subscriptions_clean.end_date
+	toColumn: 'Date'.Date
+
+relationship 3e887ff9-85d2-4c1e-8c29-2dbcd6390e75
+	isActive: false
+	fromColumn: final_accounts_clean.signup_date
+	toColumn: 'Date'.Date
