@@ -223,13 +223,6 @@ The final notebook re-examines the target and the validation design, and adds th
 3. **Do not deploy a churn classifier on the current data.** Collect stronger leading indicators (logins, seat utilisation, NPS, failed payments, renewal dates) and re-run the same validation design.
 4. **Present segment differences with sample sizes and confidence intervals** so that noise is not mistaken for a driver.
 
-## Note on Dashboard KPIs
-
-The current Power BI screenshots are kept as they are for now; they will be corrected in the dashboard phase. Two KPI labels are known to be misleading:
-
-- **"Total Revenue $11.34M"** adds the MRR of all 5,000 subscriptions ever created. The correct figure is active MRR or ARR at a date.
-- **"Revenue at Risk" / "MRR at Risk"** is the MRR of subscriptions that have *already* churned. It should be called **Churned MRR**.
-
 ## Retention Analytics Highlights
 
 ![Monthly MRR movement and churn rate](images/monthly_mrr_movement_and_churn_rate.png)
@@ -242,25 +235,31 @@ The current Power BI screenshots are kept as they are for now; they will be corr
 
 ## Power BI Dashboards
 
-The project includes a Power BI reporting layer designed to translate the analytical findings into an interactive business-facing format.
+Four report pages built on a relational semantic model (accounts linked to subscriptions, usage, tickets and churn events) with a marked Date table and 40 documented DAX measures. The project is version-controlled as a PBIP in [`powerbi/`](powerbi/); its README lists every KPI definition and the value it should show after refresh.
 
 ### 1. Executive Churn Overview
 
-This dashboard provides a high-level view of customer base size, churn exposure, recurring revenue, revenue at risk, and executive-level retention indicators.
+Customer base, churned accounts, **Active ARR ($122M at 31 Dec 2024)** and Churned MRR, with active revenue by plan, industry and country.
 
-![Executive Churn Overview](dashboards/Executive_churn_overview.png)
+![Executive Churn Overview](dashboards/01_executive_churn_overview.png)
 
-### 2. Churn Drivers & Risk Signals
+### 2. Revenue & Retention Trends
 
-This dashboard focuses on churn-related segmentation, risk indicators, plan-level patterns, billing structure, and churn reasons.
+Active MRR at each month-end, new vs churned MRR, the monthly gross MRR churn rate (about 1% in H1 2024, 6.8% in December 2024) and the list of accounts to review first from the health score.
 
-![Churn Drivers](dashboards/Churn_drivers.png)
+![Revenue & Retention Trends](dashboards/02_revenue_retention_trends.png)
 
-### 3. Product Usage & Support Experience
+### 3. Churn Drivers & Risk Signals
 
-This dashboard highlights product engagement, feature usage, product friction, support burden, escalation behavior, and customer satisfaction patterns.
+Churn rates by industry, country, plan, billing frequency and trial status, churn reasons and churned MRR by plan. None of these segment differences is statistically significant, which the titles state.
 
-![Product Usage & Support Experience](dashboards/Product_Usage.png)
+![Churn Drivers & Risk Signals](dashboards/03_churn_drivers_risk_signals.png)
+
+### 4. Product Usage & Support Experience
+
+Feature usage, error rates, support ticket volume, escalation rate, satisfaction and first-response time by plan and priority.
+
+![Product Usage & Support Experience](dashboards/04_product_usage_support.png)
 
 ## Repository Structure
 
@@ -278,7 +277,8 @@ Ravenstack-churn-analysis/
 │   ├── interim/
 │   └── processed/
 ├── images/                # charts exported by notebook 03
-├── dashboards/            # Power BI page screenshots
+├── powerbi/               # Power BI project (PBIP): TMDL semantic model + PBIR report
+├── dashboards/            # Power BI page images (exported from the report PDF)
 ├── docs/
 │   └── sql_methodology.md
 ├── reports/
